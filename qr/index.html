@@ -6,22 +6,33 @@
     <script>
       const params = new URLSearchParams(window.location.search);
       const uid = params.get("uid");
-      const appLink = `lookerday://qr?uid=${uid}`;
-      
-      // Uygulamayı açmayı dene
-      window.location = appLink;
+      const customScheme = `lookerday://qr?uid=${uid}`;
+      const ua = navigator.userAgent || navigator.vendor;
+      const isIOS = /iPad|iPhone|iPod/.test(ua);
+      const isAndroid = /android/i.test(ua);
 
-      // 1 saniye içinde açılmazsa store’a yönlendir
-      setTimeout(() => {
-        const ua = navigator.userAgent || navigator.vendor;
-        if (/android/i.test(ua)) {
-          window.location = "https://play.google.com/store/apps/details?id=com.lookerday";
-        } else if (/iPad|iPhone|iPod/.test(ua)) {
-          window.location = "https://apps.apple.com/app/idXXXXXXXXX";
-        } else {
-          window.location = "https://lookerday.com";
-        }
-      }, 10000);
+      if (isIOS) {
+        // Safari'de custom scheme iframe trick ile daha güvenli çalışır
+        const iframe = document.createElement('iframe');
+        iframe.style.display = 'none';
+        iframe.src = customScheme;
+        document.body.appendChild(iframe);
+
+        // 2 saniye içinde uygulama açılmazsa App Store'a git
+        setTimeout(() => {
+          window.location = "https://apps.apple.com/app/lookerday/id6758584872"; 
+        }, 2000);
+
+      } else if (isAndroid) {
+        window.location = customScheme;
+
+        setTimeout(() => {
+          window.location = "https://play.google.com/store/apps/details?id=com.eventnest";
+        }, 2000);
+
+      } else {
+        window.location = "https://lookerday.com";
+      }
     </script>
   </head>
   <body style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
